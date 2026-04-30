@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZAR → EUR Currency Converter</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1565C0">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ZAR ↔ EUR">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: #1565C0;
+      background-image:
+        linear-gradient(rgba(10, 40, 100, 0.55), rgba(10, 40, 100, 0.55)),
+        url('https://images.unsplash.com/photo-1580060839134-75a5edca2e99?w=1800&auto=format&fit=crop&q=80');
+      background-size: cover;
+      background-position: center 60%;
+      background-attachment: fixed;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Arial, sans-serif;
+    }
+
+    .card {
+      background-color: rgba(21, 101, 192, 0.82);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border-radius: 14px;
+      padding: 36px 40px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.45);
+      width: 400px;
+    }
+
+    .title {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .title h1 {
+      color: #fff;
+      font-size: 1.4rem;
+      letter-spacing: 1px;
+    }
+
+    .currency-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .currency-box {
+      flex: 1;
+      background: #B0BEC5;
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+    }
+    .currency-box .flag   { width: 60px; height: 40px; object-fit: cover; border-radius: 4px; display: block; margin: 0 auto 4px; }
+    .currency-box .symbol { font-size: 1.5rem; font-weight: bold; color: #212121; }
+    .currency-box .name   { font-size: 0.75rem; color: #37474F; margin-top: 2px; }
+
+    .swap-btn {
+      background: #0D47A1;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      font-size: 1.3rem;
+      color: #fff;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.2s, transform 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .swap-btn:hover { background-color: #1A237E; transform: rotate(180deg); }
+
+    .field-group { margin-bottom: 16px; }
+    label {
+      display: block;
+      color: #BBDEFB;
+      margin-bottom: 5px;
+      font-size: 0.88rem;
+    }
+    input[type="text"],
+    input[type="date"] {
+      width: 100%;
+      padding: 10px 14px;
+      background-color: #B0BEC5;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      color: #212121;
+      outline: none;
+      transition: background-color 0.2s;
+    }
+    input[type="text"]:focus,
+    input[type="date"]:focus { background-color: #CFD8DC; }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 6px;
+      background-color: #0D47A1;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    button:hover    { background-color: #1A237E; }
+    button:disabled { background-color: #546E7A; cursor: default; }
+
+    .result-box {
+      margin-top: 22px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+      display: none;
+    }
+    .result-box .converted {
+      color: #fff;
+      font-size: 2rem;
+      font-weight: bold;
+    }
+    .result-box .rate-info {
+      color: #BBDEFB;
+      font-size: 0.82rem;
+      margin-top: 6px;
+    }
+
+    .error-msg {
+      margin-top: 14px;
+      color: #FF8A80;
+      font-size: 0.88rem;
+      text-align: center;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+
+  <div class="title">
+    <h1>Currency Converter</h1>
+  </div>
+
+  <div class="currency-row">
+    <div class="currency-box" id="fromBox">
+      <img class="flag" src="https://flagcdn.com/w80/za.png" alt="South Africa">
+      <div class="symbol">ZAR</div>
+      <div class="name">South African Rand</div>
+    </div>
+    <button class="swap-btn" onclick="swap()">⇄</button>
+    <div class="currency-box" id="toBox">
+      <img class="flag" src="https://flagcdn.com/w80/eu.png" alt="European Union">
+      <div class="symbol">EUR</div>
+      <div class="name">Euro</div>
+    </div>
+  </div>
+
+  <div class="field-group">
+    <label for="amount" id="amountLabel">Amount (ZAR)</label>
+    <input type="text" id="amount" placeholder="z.B. 1.000" inputmode="decimal" autocomplete="off">
+  </div>
+
+  <div class="field-group">
+    <label for="convDate">Date <span style="color:#90CAF9">(default: today)</span></label>
+    <input type="date" id="convDate">
+  </div>
+
+  <button id="convertBtn" onclick="convert()">Convert</button>
+
+  <div class="result-box" id="resultBox">
+    <div class="converted" id="convertedAmount"></div>
+    <div class="rate-info"  id="rateInfo"></div>
+  </div>
+
+  <div class="error-msg" id="errorMsg"></div>
+
+</div>
+<script>
+  const dateInput = document.getElementById('convDate');
+  const today = new Date().toISOString().split('T')[0];
+  dateInput.value = today;
+  dateInput.max   = today;
+
+  const amountInput = document.getElementById('amount');
+
+  amountInput.addEventListener('input', () => {
+    const el    = amountInput;
+    const pos   = el.selectionStart;
+    const raw   = el.value.replace(/\./g, '').replace(/[^0-9,]/g, '');
+    const [intPart, decPart] = raw.split(',');
+    const formatted = intPart
+      ? intPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (decPart !== undefined ? ',' + decPart : '')
+      : raw;
+    const added = formatted.length - el.value.length;
+    el.value = formatted;
+    el.setSelectionRange(pos + added, pos + added);
+  });
+
+  const currencies = {
+    ZAR: { flag: 'https://flagcdn.com/w80/za.png', alt: 'South Africa', symbol: 'ZAR', name: 'South African Rand', prefix: 'ZAR' },
+    EUR: { flag: 'https://flagcdn.com/w80/eu.png', alt: 'European Union', symbol: 'EUR', name: 'Euro', prefix: 'EUR' }
+  };
+
+  let fromCurrency = 'ZAR';
+  let toCurrency   = 'EUR';
+
+  function renderBox(id, c) {
+    const box = document.getElementById(id);
+    box.querySelector('.flag').src      = c.flag;
+    box.querySelector('.flag').alt      = c.alt;
+    box.querySelector('.symbol').textContent = c.symbol;
+    box.querySelector('.name').textContent   = c.name;
+  }
+
+  function swap() {
+    [fromCurrency, toCurrency] = [toCurrency, fromCurrency];
+    renderBox('fromBox', currencies[fromCurrency]);
+    renderBox('toBox',   currencies[toCurrency]);
+    document.getElementById('amountLabel').textContent = `Amount (${fromCurrency})`;
+    document.getElementById('resultBox').style.display = 'none';
+    document.getElementById('errorMsg').style.display  = 'none';
+  }
+
+  async function fetchRate(date) {
+    const r = await fetch(`https://api.frankfurter.dev/v1/${date}?from=${fromCurrency}&to=${toCurrency}`);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const d = await r.json();
+    if (!d.rates || !d.rates[toCurrency]) throw new Error('Rate missing in response.');
+    const note = d.date !== date ? ' (latest available — ECB publishes ~16:00 CET)' : '';
+    return { rate: d.rates[toCurrency], date: d.date, note, source: 'ECB via Frankfurter' };
+  }
+
+  async function convert() {
+    const amount    = parseFloat(document.getElementById('amount').value.replace(/\./g, '').replace(',', '.'));
+    const date      = dateInput.value || today;
+    const resultBox = document.getElementById('resultBox');
+    const errorMsg  = document.getElementById('errorMsg');
+    const btn       = document.getElementById('convertBtn');
+
+    resultBox.style.display = 'none';
+    errorMsg.style.display  = 'none';
+
+    if (isNaN(amount) || amount <= 0) {
+      showError('Please enter a valid amount greater than 0.');
+      return;
+    }
+
+    btn.disabled    = true;
+    btn.textContent = 'Fetching rate…';
+
+    try {
+      const { rate, date: rateDate, note, source } = await fetchRate(date);
+
+      const converted  = (amount * rate).toFixed(2);
+      const toPrefix   = currencies[toCurrency].prefix;
+      const fromPrefix = currencies[fromCurrency].prefix;
+      const fmtFrom    = amount.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const fmtTo      = Number(converted).toLocaleString('de-DE', { minimumFractionDigits: 2 });
+      document.getElementById('convertedAmount').textContent = `${toPrefix} ${fmtTo}`;
+      document.getElementById('rateInfo').textContent =
+        `${fromPrefix} ${fmtFrom} = ${toPrefix} ${fmtTo}  ·  Rate: 1 ${fromPrefix} = ${rate.toFixed(6)} ${toPrefix}  ·  ${rateDate}${note}  ·  ${source}`;
+
+      resultBox.style.display = 'block';
+
+    } catch (err) {
+      showError('Could not fetch the exchange rate. Please check your internet connection, or the date may be too far in the past (ECB data goes back to 1999).');
+    } finally {
+      btn.disabled    = false;
+      btn.textContent = 'Convert';
+    }
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('errorMsg');
+    el.textContent   = msg;
+    el.style.display = 'block';
+  }
+
+  document.addEventListener('keydown', e => { if (e.key === 'Enter') convert(); });
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js');
+  }
+</script>
+</body>
+</html>
